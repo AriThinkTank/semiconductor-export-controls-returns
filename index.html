@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Erosion Curve of Semiconductor Export Controls</title>
+<meta name="description" content="An interactive model of how the effect of semiconductor export controls rises and wears off, estimated from official customs data for nine episodes, 2019–2026.">
+<style>
+:root{--red:#A4232B;--navy:#1B3555;--teal:#1E6E55;--ink:#1a1a1a;--muted:#4a4a4a;--line:#d5d9df;--bg:#ffffff;--panel:#f4f6f9;--amber:#8a5a00}
+*{box-sizing:border-box}
+html{font-size:18px}
+body{margin:0;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--red);color:#fff;padding:2.2rem 1.2rem 1.8rem}
+header .wrap{max-width:1100px;margin:0 auto}
+header .kicker{font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;opacity:.95;font-weight:600}
+header h1{font-size:2.05rem;line-height:1.2;margin:.4rem 0 .6rem;font-weight:700}
+header p{font-size:1.05rem;max-width:850px;margin:0}
+nav{position:sticky;top:0;background:var(--navy);z-index:10}
+nav .wrap{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:.2rem;padding:.3rem 1rem}
+nav a{color:#fff;text-decoration:none;font-size:.9rem;padding:.45rem .7rem;border-radius:4px;font-weight:600}
+nav a:hover,nav a:focus{background:rgba(255,255,255,.18);outline:none}
+main{max-width:1100px;margin:0 auto;padding:0 1.2rem 3rem}
+section{padding-top:2.2rem}
+h2{color:var(--navy);font-size:1.55rem;margin:0 0 .8rem;border-bottom:3px solid var(--red);display:inline-block;padding-bottom:.15rem}
+h3{color:var(--red);font-size:1.15rem;margin:1.4rem 0 .5rem}
+p,li{font-size:1rem;max-width:880px}
+.formula{font-family:"Cambria Math","Cambria","Times New Roman",serif;font-size:1.35rem;background:var(--panel);border-left:5px solid var(--red);padding:.9rem 1.1rem;margin:1rem 0;overflow-x:auto;white-space:nowrap}
+.formula.small{font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+.card{background:var(--panel);border-radius:8px;padding:1rem 1.1rem;border:1px solid var(--line)}
+.card .big{font-size:1.9rem;font-weight:700;color:var(--red);line-height:1.1}
+.card .lab{font-size:.92rem;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:1.4rem;align-items:start}
+@media (max-width:860px){.two{grid-template-columns:1fr}html{font-size:17px}header h1{font-size:1.6rem}}
+.controls{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem}
+.controls label{display:block;font-weight:600;font-size:.92rem;margin-top:.8rem;color:var(--navy)}
+.controls .hint{font-weight:400;color:var(--muted);font-size:.85rem;display:block}
+.controls input[type=range]{width:100%;accent-color:var(--red);height:1.6rem}
+.controls select,.controls input[type=number]{width:100%;font-size:1rem;padding:.4rem;border:1px solid #9aa3ad;border-radius:4px;background:#fff;color:var(--ink)}
+.val{float:right;font-variant-numeric:tabular-nums;color:var(--red);font-weight:700}
+.chartbox{background:#fff;border:1px solid var(--line);border-radius:8px;padding:.6rem}
+svg text{font-family:inherit}
+.legend{display:flex;flex-wrap:wrap;gap:1rem;font-size:.9rem;margin:.3rem .4rem}
+.legend span{display:inline-flex;align-items:center;gap:.35rem}
+.sw{display:inline-block;width:22px;height:4px;border-radius:2px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:.6rem 0 1rem}
+th,td{border:1px solid var(--line);padding:.45rem .55rem;text-align:left;vertical-align:top}
+th{background:#e7ecf2;color:var(--navy)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:.8rem 0}
+.metric{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.55rem .7rem}
+.metric .k{font-size:.82rem;color:var(--muted)}
+.metric .v{font-size:1.25rem;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.metric .v small{font-size:.85rem;color:var(--red);font-weight:700}
+.note{font-size:.9rem;color:var(--muted);border-left:3px solid var(--line);padding-left:.7rem}
+.verdict-yes{color:var(--teal);font-weight:700}.verdict-no{color:var(--red);font-weight:700}.verdict-weak{color:var(--amber);font-weight:700}
+button{font-size:.95rem;padding:.45rem .8rem;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:4px;cursor:pointer;font-weight:600;margin-top:.8rem}
+button:hover{background:var(--navy);color:#fff}
+.chk{display:flex;align-items:center;gap:.5rem;margin-top:.8rem;font-weight:600;font-size:.92rem;color:var(--navy)}
+.chk input{width:1.1rem;height:1.1rem;accent-color:var(--red)}
+footer{background:var(--navy);color:#fff;padding:1.6rem 1.2rem;font-size:.9rem}
+footer .wrap{max-width:1100px;margin:0 auto}
+footer a{color:#fff}
+a{color:#1a4f8a}
+.covgrid{display:grid;grid-template-columns:1fr 1fr;gap:.2rem .8rem}
+.covgrid label{margin-top:.4rem}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="kicker">Takshashila Institution · High-Tech Geopolitics Programme · November 2026</div>
+<h1>The Erosion Curve of Semiconductor Export Controls</h1>
+<p>A model of how much an export control denies, how quickly the denial arrives and how quickly it wears off, estimated from official customs data for nine episodes between 2019 and 2026. Every chart on this page is computed from those data and from the formula set out below.</p>
+</div></header>
+<nav><div class="wrap">
+<a href="#findings">Findings</a><a href="#formula">Formula</a><a href="#episodes">Episodes</a><a href="#lab">Formula lab</a><a href="#evidence">Cross-episode tests</a><a href="#china">China tool lines</a><a href="#data">Data and method</a>
+</div></nav>
+<main>
+
+<section id="findings">
+<h2>Findings</h2>
+<div class="grid">
+<div class="card"><div class="big">1–3 quarters</div><div class="lab">Time to peak denial in the episodes with a measurable bite. Denial then wears down towards a floor.</div></div>
+<div class="card"><div class="big">ρ = 0.85</div><div class="lab">Rank correlation between the controlling coalition's prior share of the target's supply and peak denial (nine episodes, permutation p = 0.006).</div></div>
+<div class="card"><div class="big">−0.16 / quarter</div><div class="lab">Panel estimate: the bite wears off at a quicker pace where non-coalition suppliers already held a large share (wild-cluster p = 0.07).</div></div>
+<div class="card"><div class="big">p = 0.78</div><div class="lab">National R&amp;D intensity, income, manufacturing size and control of corruption carry no detectable information about erosion speed in this sample.</div></div>
+</div>
+<p>The hypothesis tested here holds that the returns to a control rise for a time and then plateau or decline, and that the decline depends on the target's research ecosystem, manufacturing base, partners, per capita income and governance. The data support the shape of the curve, the role of dependence in setting the peak, the role of partners in setting the pace of erosion, and the effect of repeated enforcement rounds. They do not support a link between national averages and erosion speed across these episodes. Capability in the specific product mattered: South Korea replaced Japanese hydrogen fluoride with domestic production within a quarter, while the United States and Japan have not replaced Chinese germanium after three years. With seven usable episodes the tests have low power, so the national-capacity result is a null result and not proof of irrelevance.</p>
+</section>
+
+<section id="formula">
+<h2>The formula</h2>
+<div class="formula">E(t) = B · (1 − e<sup>−κt</sup>) · [ φ + (1 − φ) · e<sup>−λt</sup> ]</div>
+<p>E(t) is denial at time t, in quarters since the control: the share of the target's pre-control supply that has not been replaced. The term (1 − e<sup>−κt</sup>) describes the bite arriving. The term in square brackets describes it wearing off towards a floor. Their product rises, peaks and settles.</p>
+<div class="tablewrap"><table>
+<tr><th>Symbol</th><th>Name</th><th>Meaning</th><th>How it is measured</th></tr>
+<tr><td>B = s × c</td><td>Bite</td><td>Largest share of supply the control can remove</td><td>s: controlling coalition's prior share of the target's imports; c: share of that supply the control stops</td></tr>
+<tr><td>κ</td><td>Ramp</td><td>Speed at which the bite arrives</td><td>Fitted to the coalition's cut in supply</td></tr>
+<tr><td>φ = (1 − P)(1 − D)</td><td>Floor</td><td>Part of the bite that no partner and no domestic producer can replace</td><td>P: partner capacity; D: domestic capacity</td></tr>
+<tr><td>λ = r<sub>P</sub>·P·(1 + ℓ·max(0, −G)) + r<sub>D</sub>·D</td><td>Erosion rate</td><td>Speed at which the replaceable part is replaced; half-life = ln 2 / λ</td><td>Fitted per episode; decomposed into a partner channel and a domestic channel. G is control of corruption; ℓ is the leakage weight</td></tr>
+<tr><td>D = 1 / (1 + e<sup>−(δ0 + δK·K)</sup>)</td><td>Domestic capacity from national data</td><td>The national-capacity hypothesis</td><td>K: index of R&amp;D intensity, manufacturing value added, high-tech exports, income, researchers and new business density (World Bank). Estimated δK = 0 in this sample</td></tr>
+</table></div>
+<p>Later enforcement rounds enter as new pulses: E<sub>total</sub>(t) = Σ<sub>k</sub> E<sub>k</sub>(t − τ<sub>k</sub>), each with its own bite. Closed forms follow. With no floor, denial peaks at t<sub>peak</sub> = ln((κ + λ)/λ) / κ and total denial over the life of the control is B·κ / [λ(κ + λ)] denial-quarters. With a floor, total denial over a horizon T is:</p>
+<div class="formula small">A<sub>T</sub> = B · { φ·[T − (1 − e<sup>−κT</sup>)/κ] + (1 − φ)·[(1 − e<sup>−λT</sup>)/λ − (1 − e<sup>−(κ+λ)T</sup>)/(κ + λ)] }</div>
+<p class="note">One denial-quarter is the loss of the target's entire pre-control supply for one quarter. A control with B = 0.5 that holds fully for four quarters produces two denial-quarters.</p>
+</section>
+
+<section id="episodes">
+<h2>Episode explorer</h2>
+<p>Dots are the quarterly foreign-supply gap computed from customs data. Squares, where shown, are effective denial after a downstream output test, which removes the part of the gap the target filled through its own production. The red line is the curve fitted to the data. The dashed blue line applies the policy levers chosen below, using the same formula.</p>
+<div class="two">
+<div class="controls" id="epControls">
+<label for="epSel">Episode</label>
+<select id="epSel"></select>
+<div id="epNote" class="note" style="margin-top:.6rem"></div>
+<label for="lvS">Coalition share of supply, s <span class="val" id="lvSv"></span><span class="hint">Wider coalition raises the bite in proportion</span></label>
+<input type="range" id="lvS" min="0" max="1" step="0.01">
+<label for="lvW">Non-coalition supply, P <span class="val" id="lvWv"></span><span class="hint">Partner diversification by the target lowers the floor and speeds erosion</span></label>
+<input type="range" id="lvW" min="0" max="0.99" step="0.01">
+<label for="lvD">Added domestic capacity, D <span class="val" id="lvDv"></span><span class="hint">Domestic production by the target lowers the floor and speeds erosion</span></label>
+<input type="range" id="lvD" min="0" max="1" step="0.01" value="0">
+<label for="lvK">Stockpile and licensing delay (ramp multiplier) <span class="val" id="lvKv"></span><span class="hint">Values below 1 slow the arrival of the bite</span></label>
+<input type="range" id="lvK" min="0.2" max="2" step="0.05" value="1">
+<label for="lvPt">New enforcement round at quarter <span class="val" id="lvPtv"></span><span class="hint">Secondary sanctions, list update or action against evasion routes</span></label>
+<input type="range" id="lvPt" min="0" max="18" step="1" value="0">
+<label for="lvPb">Size of that round, share of original bite <span class="val" id="lvPbv"></span></label>
+<input type="range" id="lvPb" min="0" max="1" step="0.05" value="0">
+<button id="lvReset" type="button">Reset levers</button>
+</div>
+<div>
+<div class="chartbox"><svg id="epChart" viewBox="0 0 760 420" role="img" aria-label="Episode chart"></svg>
+<div class="legend"><span><span class="dot" style="background:#1B3555"></span>Foreign-supply gap (data)</span><span><span class="dot" style="background:#1E6E55;border-radius:2px"></span>Effective denial (downstream test)</span><span><span class="sw" style="background:#A4232B"></span>Fitted curve</span><span><span class="sw" style="background:repeating-linear-gradient(90deg,#2F6DB5 0 7px,transparent 7px 11px)"></span>With levers applied</span></div></div>
+<div class="metrics" id="epMetrics"></div>
+<div class="tablewrap" id="epParams"></div>
+</div>
+</div>
+</section>
+
+<section id="lab">
+<h2>Formula lab</h2>
+<p>The lab builds a curve from first principles. Each input sets one quantity in the formula. The country panel computes the capability index K from World Bank data for the selected country; the figures can be edited. The weight δK that links K to domestic capacity is set by default at its estimated value of zero. Raising it shows what the national-capacity hypothesis would imply, which the data in this study do not confirm.</p>
+<div class="two">
+<div class="controls">
+<label for="lbS">Coalition share of target's supply, s <span class="val" id="lbSv"></span></label><input type="range" id="lbS" min="0" max="1" step="0.01" value="0.8">
+<label for="lbC">Coverage of the control, c <span class="val" id="lbCv"></span></label><input type="range" id="lbC" min="0" max="1" step="0.01" value="1">
+<label for="lbKap">Ramp κ, per quarter <span class="val" id="lbKapv"></span><span class="hint">Episode estimates: 0.25 (germanium licensing) to 1.7 (chips to Belarus)</span></label><input type="range" id="lbKap" min="0.1" max="4" step="0.05" value="1.3">
+<label for="lbP">Partner capacity, P <span class="val" id="lbPv"></span></label><input type="range" id="lbP" min="0" max="1" step="0.01" value="0.4">
+<label for="lbRP">Partner speed r<sub>P</sub>, per quarter <span class="val" id="lbRPv"></span><span class="hint">Calibrated range 1.3–1.9 from Russia and Belarus</span></label><input type="range" id="lbRP" min="0" max="3" step="0.05" value="1.5">
+<label class="chk"><input type="checkbox" id="lbUseK"> Derive domestic capacity D from the country index</label>
+<label for="lbD">Domestic capacity, D <span class="val" id="lbDv"></span></label><input type="range" id="lbD" min="0" max="1" step="0.01" value="0.1">
+<label for="lbRD">Domestic speed r<sub>D</sub>, per quarter <span class="val" id="lbRDv"></span><span class="hint">Korea's hydrogen fluoride case implies about 2; China's tools about 0.5</span></label><input type="range" id="lbRD" min="0" max="3" step="0.05" value="1">
+<label for="lbL">Leakage weight ℓ <span class="val" id="lbLv"></span><span class="hint">Estimated at 0 in this sample</span></label><input type="range" id="lbL" min="0" max="3" step="0.05" value="0">
+<label for="lbT">Horizon T, quarters <span class="val" id="lbTv"></span></label><input type="range" id="lbT" min="4" max="40" step="1" value="16">
+<label for="lbPt">Enforcement round at quarter <span class="val" id="lbPtv"></span></label><input type="range" id="lbPt" min="0" max="30" step="1" value="0">
+<label for="lbPb">Size of that round, share of B <span class="val" id="lbPbv"></span></label><input type="range" id="lbPb" min="0" max="1" step="0.05" value="0">
+</div>
+<div>
+<div class="chartbox"><svg id="labChart" viewBox="0 0 760 400" role="img" aria-label="Formula lab chart"></svg>
+<div class="legend"><span><span class="sw" style="background:#A4232B"></span>E(t) from the inputs</span><span><span class="sw" style="background:#9aa3ad"></span>Bite B with no erosion</span></div></div>
+<div class="metrics" id="labMetrics"></div>
+<div class="controls" style="margin-top:1rem">
+<label for="ctSel">Country (World Bank data, averages 2017–2021)</label>
+<select id="ctSel"></select>
+<div class="covgrid" id="ctFields"></div>
+<label for="lbD0">Intercept δ0 <span class="val" id="lbD0v"></span><span class="hint">Estimated −0.23</span></label><input type="range" id="lbD0" min="-4" max="4" step="0.01" value="-0.23">
+<label for="lbDK">Weight of national capability δK <span class="val" id="lbDKv"></span><span class="hint">Estimated 0 (90% bootstrap range 0 to 1.19)</span></label><input type="range" id="lbDK" min="0" max="4" step="0.05" value="0">
+<div class="metrics" id="ctMetrics"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="evidence">
+<h2>Cross-episode tests</h2>
+<div class="two">
+<div><div class="chartbox"><svg id="scChart" viewBox="0 0 520 400" role="img" aria-label="Peak denial against dependence"></svg></div>
+<p class="note">Each point is one episode: the controlling coalition's prior share of the target's supply against the highest foreign-supply gap in the first eight quarters. Line: peak ≈ 0.05 + 0.82·s (R² = 0.66).</p></div>
+<div class="tablewrap"><table id="testTable"></table></div>
+</div>
+<h3>Episode estimates</h3>
+<div class="tablewrap"><table id="estTable"></table></div>
+</section>
+
+<section id="china">
+<h2>China's tool imports by line</h2>
+<p>For each eight-digit customs line, the table compares US supply withdrawn and supply added by all other countries, both adjusted for China's growth in chip output and expressed as a share of the line's imports in the year before October 2022. A regression of additions on withdrawals across the ten lines gives a slope of 2.43 (standard error 3.24, p = 0.45).</p>
+<div class="tablewrap"><table id="lineTable"></table></div>
+</section>
+
+<section id="data">
+<h2>Data and method</h2>
+<p><strong>Flows.</strong> Monthly official customs data, summed to quarters: <a href="https://english.customs.gov.cn/">General Administration of Customs of China</a>, <a href="https://unipass.customs.go.kr/">Korea Customs Service</a>, <a href="https://www.customs.go.jp/toukei/info/index_e.htm">Japan Ministry of Finance</a>, Taiwan Ministry of Economic Affairs, <a href="https://usatrade.census.gov/">US Census Bureau</a>, India DGCI&amp;S and <a href="https://ec.europa.eu/eurostat/comext/newxtweb/">Eurostat Comext</a> (Netherlands, Germany, France, Italy, Poland). Exchange rates: Federal Reserve H.10. Chip output: <a href="https://data.stats.gov.cn/english/">National Bureau of Statistics of China</a>. Country covariates: <a href="https://databank.worldbank.org/source/world-development-indicators">World Bank World Development Indicators</a> and Worldwide Governance Indicators. Data accessed November 2026.</p>
+<p><strong>Measures.</strong> Baseline = average of the four quarters before the control (eight or six for small germanium and gallium volumes). Coalition cut c(t) = s − C(t)/(M0·g(t)); partner replacement r(t) = P(t)/(M0·g(t)) − (1 − s); foreign-supply gap G(t) = c(t) − r(t). g(t) is a demand index (China's chip output for the China episodes; 1 elsewhere). Effective denial is the smaller of the gap and the downstream output shortfall, where output data exist (Korean chip export weight; China's chip output).</p>
+<p><strong>Estimation.</strong> B and κ by non-linear least squares on the cut; λ, φ and pulse size on the gap, with observations at mid-quarter; 90% intervals from a moving-block bootstrap. Pooled tests: panel regression with episode fixed effects and wild-cluster bootstrap; permutation test of national covariates; leave-one-episode-out prediction (error 0.66 against 0.91 for no erosion).</p>
+<p><strong>Limitations.</strong> Mirror data for Russia and Belarus miss re-exports through Hong Kong, Turkey, the UAE and Central Asia, so their denial is an upper bound. Values mix price and volume. Customs lines are broader than control lists, so denial at the technology frontier, as in extreme-ultraviolet lithography, cannot be measured. Seven usable episodes give low power for tests of national factors.</p>
+<p><strong>Related work.</strong> Takshashila Institution, <em>A Strategic Assessment of Technology Denial Regimes</em>, Discussion Document, February 2026.</p>
+</section>
+</main>
+<footer><div class="wrap">Takshashila Institution, Bengaluru · High-Tech Geopolitics Programme · Arindam Goswami · November 2026. All figures computed from the embedded data; the page runs without external resources.</div></footer>
+
+<script>
+const DATA = {"units":[{"id":"KR_HF","label":"Japan → Korea: hydrogen fluoride (2019)","target":"KOR","product":"HF, semiconductor grade","unit":"kg","q":["2019Q3","2019Q4","2020Q1","2020Q2","2020Q3","2020Q4","2021Q1","2021Q2","2021Q3","2021Q4","2022Q1","2022Q2","2022Q3","2022Q4"],"t":[0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0],"G":[0.5053,0.5454,0.5168,0.5081,0.4971,0.4845,0.4216,0.4419,0.422,0.3061,0.2548,0.4417,0.4288,0.3275],"E":[0.0,0.0,0.0,0.0052,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null],"s0":0.4506475384142212,"W":0.5493524615857788,"pulses":[],"ds_ratio":[1.0447,1.0106,1.0564,0.9948,1.1582,1.2287,1.2606,1.3277,1.3704,1.3715,null,null,null,null],"note":"Controls eased March 2023; window ends 2022Q4. Effective denial uses Korean IC export volume as the downstream test (data to 2021Q4).","B":0.3956814260212671,"kappa":9.999999999974062,"lamG":5.818500771299852e-08,"phiG":0.999999446147132,"B2G":0.0,"lamG_ci":[1.4748075272649798e-11,0.5198221779778194],"phiG_ci":[8.059880091166376e-14,0.9999999999191668],"sumG":{"peak_q":3.34,"peak":0.3956814260212233,"floor":0.3956812068719745,"half_life_q":null,"cum12":4.745510910731836}},{"id":"KR_PR","label":"Japan → Korea: photoresist and related chemicals (2019)","target":"KOR","product":"HS 370790 (broad)","unit":"kg","q":["2019Q3","2019Q4","2020Q1","2020Q2","2020Q3","2020Q4","2021Q1","2021Q2","2021Q3","2021Q4","2022Q1","2022Q2","2022Q3","2022Q4"],"t":[0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0],"G":[0.1283,0.2029,0.0921,0.0371,0.2934,0.1737,0.1258,0.1117,0.2086,0.0635,0.0719,0.1892,0.1961,0.2778],"E":[0.1283,0.2029,0.0921,0.0371,0.2934,0.1737,0.1258,0.1117,0.2086,0.0635,0.0719,0.1892,0.1961,0.2778],"s0":0.3286188588603873,"W":0.6713811411396127,"pulses":[],"ds_ratio":null,"note":"Control covered EUV resist only, a small part of this HS line.","B":2.1125324982396922e-10,"kappa":0.050000015455120866,"lamG":0.05,"phiG":0.7,"B2G":0.0,"lamG_ci":[0.05,0.05],"phiG_ci":[0.7,0.7],"sumG":{"peak_q":40.5,"peak":1.3561947647466245e-10,"floor":1.4787727487677844e-10,"half_life_q":13.862943611198904,"cum12":5.693962974899875e-10}},{"id":"CN_EQ","label":"US → China: wafer-fab equipment (2022)","target":"CHN","product":"HS 848620","unit":"US$","q":["2022Q4","2023Q1","2023Q2","2023Q3","2023Q4","2024Q1","2024Q2","2024Q3","2024Q4","2025Q1","2025Q2","2025Q3","2025Q4","2026Q1","2026Q2","2026Q3"],"t":[0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0],"G":[0.2037,0.322,0.14,-0.4696,-0.563,-0.1321,-0.0985,-0.2891,-0.3694,-0.0308,-0.0377,-0.3863,-0.2591,0.1142,0.0213,-0.4795],"E":[0.0516,0.0,0.0,-0.4696,-0.563,-0.1321,-0.0985,-0.2891,-0.3694,-0.0308,-0.0377,-0.3863,-0.2591,0.0,0.0,-0.4795],"s0":0.16058535101625498,"W":0.8394146489837451,"pulses":[],"ds_ratio":[0.9484,1.1547,1.1547,1.1547,1.1547,1.3207,1.3207,1.3207,1.3207,1.4168,1.4168,1.4168,1.4168,1.4168,1.4168,1.4168],"note":"Demand index = NBS IC output. Effective denial uses NBS IC output as the downstream test.","B":0.06842795868076651,"kappa":3.178952378719117,"lamG":0.748349832683529,"phiG":7.382560103147631e-18,"B2G":0.0,"lamG_ci":[0.5455151455214609,4.999999999999999],"phiG_ci":[7.452867155249972e-29,1.962126350826855e-12],"sumG":{"peak_q":0.52,"peak":0.037491320382388206,"floor":5.051735176964615e-19,"half_life_q":0.9262341625364826,"cum12":0.07953140759004206}},{"id":"CN_LI","label":"Japan → China: lithography tools (2023)","target":"CHN","product":"HS 84862031+39","unit":"US$","q":["2023Q3","2023Q4","2024Q1","2024Q2","2024Q3","2024Q4","2025Q1","2025Q2","2025Q3","2025Q4","2026Q1","2026Q2","2026Q3"],"t":[0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0],"G":[-1.538,-1.3542,-0.7364,-0.5047,-1.4001,-0.9967,-0.4438,0.0225,-0.9559,-1.6748,-0.1306,0.1491,-0.8771],"E":[-1.538,-1.3542,-0.7364,-0.5047,-1.4001,-0.9967,-0.4438,0.0225,-0.9559,-1.6748,-0.1306,0.1491,-0.8771],"s0":0.3117468095028877,"W":0.6882531904971123,"pulses":[],"ds_ratio":null,"note":"Domestic lithography share is in single digits (industry estimates), so the foreign gap is treated as effective denial.","B":0.2786237599218709,"kappa":0.15545925756972556,"lamG":4.999999999995627,"phiG":1.9496012689606708e-15,"B2G":0.0,"lamG_ci":[4.999999999910102,4.999999999999999],"phiG_ci":[4.7636997618340655e-33,1.456154708384969e-14],"sumG":{"peak_q":0.5,"peak":0.0017104055191593489,"floor":5.432052359062728e-16,"half_life_q":0.13862943611211032,"cum12":0.0017427955494066767}},{"id":"RU_IC","label":"Coalition → Russia: integrated circuits (2022)","target":"RUS","product":"HS 8542","unit":"US$","q":["2022Q1","2022Q2","2022Q3","2022Q4","2023Q1","2023Q2","2023Q3","2023Q4","2024Q1","2024Q2","2024Q3","2024Q4","2025Q1","2025Q2","2025Q3","2025Q4","2026Q1","2026Q2","2026Q3"],"t":[0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0],"G":[0.3486,0.6553,0.7689,0.6115,0.8146,0.7727,0.7435,0.5893,0.7792,0.8182,0.9042,0.8872,0.9276,0.9184,0.9081,0.8849,0.8424,0.7425,0.7039],"E":[0.3486,0.6553,0.7689,0.6115,0.8146,0.7727,0.7435,0.5893,0.7792,0.8182,0.9042,0.8872,0.9276,0.9184,0.9081,0.8849,0.8424,0.7425,0.7039],"s0":0.8986696878886883,"W":0.10133031211131172,"pulses":[8],"ds_ratio":null,"note":"Mirror data from 11 reporters. Hong Kong, Turkey, UAE and Central Asian re-exports are not observed, so measured denial is an upper bound. Second pulse: US secondary sanctions on banks (EO 14114, Dec 2023).","B":0.9009808090131947,"kappa":1.2874728644777906,"lamG":0.12611273298256173,"phiG":0.5679606722373917,"B2G":0.3526116321803763,"lamG_ci":[0.0415276126584335,0.3599946594384221],"phiG_ci":[0.11682248079835397,0.7533194144768665],"sumG":{"peak_q":2.64,"peak":0.7643302678680188,"floor":0.511721665960123,"half_life_q":5.496250570160829,"cum12":7.921090036834907}},{"id":"BY_IC","label":"Coalition → Belarus: integrated circuits (2022)","target":"BLR","product":"HS 8542","unit":"US$","q":["2022Q1","2022Q2","2022Q3","2022Q4","2023Q1","2023Q2","2023Q3","2023Q4","2024Q1","2024Q2","2024Q3","2024Q4","2025Q1","2025Q2","2025Q3","2025Q4","2026Q1","2026Q2","2026Q3"],"t":[0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0],"G":[0.3715,0.6297,0.4394,0.0111,-0.0567,0.2289,0.249,0.4011,0.5631,0.6351,0.709,0.7783,0.0005,0.684,0.5903,0.3577,0.1148,0.1241,0.341],"E":[0.3715,0.6297,0.4394,0.0111,-0.0567,0.2289,0.249,0.4011,0.5631,0.6351,0.709,0.7783,0.0005,0.684,0.5903,0.3577,0.1148,0.1241,0.341],"s0":0.8132389354810389,"W":0.18676106451896113,"pulses":[8],"ds_ratio":null,"note":"Mirror data; same caveat as Russia. Second pulse: payment frictions after EO 14114 (Dec 2023).","B":0.7763573256799168,"kappa":1.690087687314395,"lamG":0.3695385553984645,"phiG":0.15541311554692702,"B2G":0.991579370768342,"lamG_ci":[0.18626563729509124,0.7121575581829093],"phiG_ci":[9.991177170540863e-16,0.28877438979815],"sumG":{"peak_q":1.1400000000000001,"peak":0.4707025970040168,"floor":0.12065611076159616,"half_life_q":1.8757100454986124,"cum12":2.859367712341747}},{"id":"JP_GE","label":"China → Japan: unwrought germanium (2023)","target":"JPN","product":"Ge, unwrought","unit":"kg","q":["2023Q3","2023Q4","2024Q1","2024Q2","2024Q3","2024Q4","2025Q1","2025Q2","2025Q3","2025Q4","2026Q1","2026Q2","2026Q3"],"t":[0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0],"G":[-0.5038,0.3297,0.6141,-0.5906,0.0327,-0.1775,0.3255,0.0505,0.6612,0.4708,0.7574,0.4175,0.5054],"E":[-0.5038,0.3297,0.6141,-0.5906,0.0327,-0.1775,0.3255,0.0505,0.6612,0.4708,0.7574,0.4175,0.5054],"s0":0.7756862745098039,"W":0.22431372549019613,"pulses":[],"ds_ratio":null,"note":"China licensing from Aug 2023. Eight-quarter baseline because quarterly volumes are small.","B":0.6796279966289619,"kappa":0.24704809483552384,"lamG":4.99999999999998,"phiG":0.5610289257833546,"B2G":0.0,"lamG_ci":[0.05009883219411908,4.999999999999999],"phiG_ci":[7.210087473160544e-21,0.7782076828186728],"sumG":{"peak_q":40.5,"peak":0.38127374834690203,"floor":0.38129096488103986,"half_life_q":0.13862943611198963,"cum12":3.1183284674889835}},{"id":"US_GE","label":"China → US: unwrought germanium (2023)","target":"USA","product":"Ge, unwrought","unit":"kg","q":["2023Q3","2023Q4","2024Q1","2024Q2","2024Q3","2024Q4","2025Q1","2025Q2","2025Q3","2025Q4","2026Q1","2026Q2","2026Q3"],"t":[0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0],"G":[0.1577,0.7598,0.3821,0.4755,0.4656,0.1547,0.2526,null,0.7548,0.838,0.7591,0.6978,0.6587],"E":[0.1577,0.7598,0.3821,0.4755,0.4656,0.1547,0.2526,null,0.7548,0.838,0.7591,0.6978,0.6587],"s0":0.5841606807887634,"W":0.4158393192112366,"pulses":[5],"ds_ratio":null,"note":"Licensing from Aug 2023; outright ban on exports to the US from Dec 2024 (second pulse).","B":0.5159400763687577,"kappa":0.5390596691961952,"lamG":0.28606502706027975,"phiG":0.8624513702605293,"B2G":0.27804227248195373,"lamG_ci":[8.774297636492996e-14,4.999999999999999],"phiG_ci":[1.849511219582018e-25,0.999999999999503],"sumG":{"peak_q":9.82,"peak":0.4469924359704643,"floor":0.44497322583655724,"half_life_q":2.423040620110074,"cum12":4.681031914914248}},{"id":"US_GA","label":"China → US: unwrought gallium (2023)","target":"USA","product":"Ga, unwrought","unit":"kg","q":["2023Q3","2023Q4","2024Q1","2024Q2","2024Q3","2024Q4","2025Q1","2025Q2","2025Q3","2025Q4","2026Q1","2026Q2","2026Q3"],"t":[0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0],"G":[-0.0471,-0.5852,-0.455,-0.1571,0.2422,-0.155,-2.791,null,-1.3644,-1.2099,-2.6521,-4.0791,-1.261],"E":[-0.0471,-0.5852,-0.455,-0.1571,0.2422,-0.155,-2.791,null,-1.3644,-1.2099,-2.6521,-4.0791,-1.261],"s0":0.3156419976924344,"W":0.6843580023075656,"pulses":[5],"ds_ratio":null,"note":"US had already moved most gallium purchases away from China before 2023.","B":0.14826445746886266,"kappa":9.999999999999998,"lamG":4.661846416512586e-18,"phiG":0.9999999999999999,"B2G":-0.9999999999999999,"lamG_ci":[1.4339066648047818e-17,4.999999999999997],"phiG_ci":[6.375220603358464e-12,0.9999999999999999],"sumG":{"peak_q":3.75,"peak":0.14826445746886266,"floor":0.14826445746886263,"half_life_q":null,"cum12":1.778174446213578}}],"countries":{"KOR":{"name":"South Korea","rd":4.365,"mva":481.15,"gdppc":49451.0,"cc":0.631,"ndns":3.659,"rse":8278.0,"htx":176.01,"K":0.9747703968444412,"Kn":6},"CHN":{"name":"China","rd":2.224,"mva":3966.83,"gdppc":18689.0,"cc":-0.186,"ndns":15.374,"rse":1465.0,"htx":758.97,"K":0.6916434060361838,"Kn":6},"RUS":{"name":"Russia","rd":1.038,"mva":213.24,"gdppc":36888.0,"cc":-0.892,"ndns":3.076,"rse":2735.0,"htx":9.69,"K":0.002838115467139579,"Kn":6},"BLR":{"name":"Belarus","rd":0.553,"mva":13.52,"gdppc":26602.0,"cc":-0.157,"ndns":1.196,"rse":1456.0,"htx":0.81,"K":-0.8183366743348904,"Kn":6},"JPN":{"name":"Japan","rd":3.229,"mva":1033.93,"gdppc":45619.0,"cc":1.46,"ndns":0.437,"rse":5415.0,"htx":108.2,"K":0.512634450346989,"Kn":6},"USA":{"name":"United States","rd":3.18,"mva":2324.6,"gdppc":68372.0,"cc":1.174,"ndns":null,"rse":4436.0,"htx":154.68,"K":1.026070874051205,"Kn":5},"IND":{"name":"India","rd":0.658,"mva":403.01,"gdppc":7463.0,"cc":-0.287,"ndns":0.142,"rse":255.0,"htx":21.56,"K":-1.1032400576854398,"Kn":6},"VNM":{"name":"Vietnam","rd":0.42,"mva":77.66,"gdppc":11351.0,"cc":-0.474,"ndns":1.588,"rse":743.0,"htx":93.83,"K":-0.6148775218382486,"Kn":6},"IRN":{"name":"Iran","rd":0.758,"mva":72.73,"gdppc":15528.0,"cc":-1.025,"ndns":null,"rse":1746.0,"htx":0.16,"K":-0.9341126608458712,"Kn":5},"BRA":{"name":"Brazil","rd":1.154,"mva":194.67,"gdppc":17813.0,"cc":-0.475,"ndns":3.845,"rse":null,"htx":8.69,"K":-0.22550920396926494,"Kn":5},"DEU":{"name":"Germany","rd":3.064,"mva":772.7,"gdppc":62065.0,"cc":1.834,"ndns":1.395,"rse":5315.0,"htx":201.6,"K":0.7251197643644636,"Kn":6},"TUR":{"name":"Turkey","rd":1.307,"mva":153.61,"gdppc":29360.0,"cc":-0.331,"ndns":1.625,"rse":1784.0,"htx":4.39,"K":-0.25925938689735645,"Kn":6}},"zstats":{"rd":{"mean":1.8291666666666666,"sd":1.3274471626761533},"ln_mva":{"mean":5.7262154070133064,"sd":1.5892455600825979},"ln_htx":{"mean":3.192978909118598,"sd":2.5111906070183476},"ln_gdppc":{"mean":10.185482770352815,"sd":0.6952278499158308},"ln_ndns":{"mean":0.5180381255706006,"sd":1.2750035295108613},"ln_rse":{"mean":7.653152961406331,"sd":1.0059502630652755}},"lines":[{"code":"84862010","label":"Heat treatment / oxidation / diffusion","s_us":0.2215,"cut":0.1114,"repl":-0.2701,"gap":0.3815,"us0":412.53,"us25":290.58,"non_us0":1449.8,"non_us25":1341.3,"M0":1862.33},{"code":"84862021","label":"CVD deposition","s_us":0.1392,"cut":0.0996,"repl":0.2218,"gap":-0.1222,"us0":544.16,"us25":219.45,"non_us0":3364.82,"non_us25":5995.63,"M0":3908.98},{"code":"84862022","label":"PVD deposition","s_us":0.3226,"cut":0.2403,"repl":0.1765,"gap":0.0638,"us0":365.58,"us25":132.16,"non_us0":767.56,"non_us25":1370.77,"M0":1133.14},{"code":"84862029","label":"Other film deposition","s_us":0.5027,"cut":0.425,"repl":1.4124,"gap":-0.9875,"us0":112.9,"us25":24.73,"non_us0":111.7,"non_us25":607.7,"M0":224.6},{"code":"84862031","label":"Step-and-repeat aligners","s_us":0.0075,"cut":-0.0,"repl":-0.7208,"gap":0.7208,"us0":10.03,"us25":14.25,"non_us0":1324.58,"non_us25":513.65,"M0":1334.61},{"code":"84862039","label":"Other lithography","s_us":0.004,"cut":0.0019,"repl":1.255,"gap":-1.2531,"us0":12.66,"us25":9.58,"non_us0":3148.96,"non_us25":10083.03,"M0":3161.62},{"code":"84862041","label":"Dry plasma etch","s_us":0.2372,"cut":0.1777,"repl":0.3442,"gap":-0.1664,"us0":918.83,"us25":326.56,"non_us0":2954.06,"non_us25":6073.74,"M0":3872.89},{"code":"84862049","label":"Other etch and strip","s_us":0.1097,"cut":0.0982,"repl":-0.1874,"gap":0.2856,"us0":115.63,"us25":17.11,"non_us0":938.56,"non_us25":1049.86,"M0":1054.19},{"code":"84862050","label":"Ion implanters","s_us":0.6626,"cut":0.0593,"repl":-0.0717,"gap":0.131,"us0":728.03,"us25":939.15,"non_us0":370.75,"non_us25":413.71,"M0":1098.78},{"code":"84862090","label":"Other fab apparatus","s_us":0.0856,"cut":0.0531,"repl":0.5838,"gap":-0.5308,"us0":206.25,"us25":111.01,"non_us0":2203.58,"non_us25":5115.36,"M0":2409.83}],"tests_display":[["Returns rise, then erode towards a floor","Holds for Russia, Belarus and US germanium; Korea and China erode through domestic production","Supported","verdict-yes"],["Peak rises with dependence s","Spearman ρ = 0.85, permutation p = 0.006, n = 9","Supported","verdict-yes"],["Erosion rises with partner availability","Panel: −0.16 per quarter, wild-cluster p = 0.07, 79 observations","Weak support","verdict-weak"],["Erosion rises with national capability K","Panel p = 0.43; permutation p = 0.78; δK estimated 0","Not supported in this sample","verdict-no"],["Weak governance speeds leakage","Panel p = 0.40; ℓ estimated 0","Not supported in this sample","verdict-no"],["Enforcement rounds restore denial","Second-pulse bites: Belarus 0.99, Russia 0.35, US germanium 0.28 of the original","Supported","verdict-yes"],["Out-of-sample prediction","Leave-one-out error 0.66 against 0.91 with no erosion","Supported","verdict-yes"]]};
+const C = {red:"#A4232B", navy:"#1B3555", teal:"#1E6E55", blue:"#2F6DB5", grey:"#9aa3ad", ink:"#1a1a1a"};
+const $ = id => document.getElementById(id);
+const fmt = (x, d=2) => (x===null||x===undefined||!isFinite(x)) ? "–" : x.toFixed(d);
+
+// ---------- model
+function curve(t, B, kap, lam, phi, pulses, B2, shift){
+  const tt = t + shift;
+  let e = B*(1-Math.exp(-kap*tt))*(phi+(1-phi)*Math.exp(-lam*tt));
+  for (const p of pulses){ if (t>=p){ const s = (t-p)+shift; e += B2*(1-Math.exp(-kap*s))*(phi+(1-phi)*Math.exp(-lam*s)); } }
+  return e;
+}
+function metrics(B,kap,lam,phi,pulses,B2,shift,T){
+  let peak=-1,tp=0,sum=0; const n=Math.round(T*50);
+  for(let i=0;i<=n;i++){const t=i/50; const e=curve(t,B,kap,lam,phi,pulses,B2,shift); if(e>peak){peak=e;tp=t+shift;} if(i<n) sum+=e/50;}
+  return {peak, tpeak:tp, half: lam>1e-6? Math.log(2)/lam : Infinity, floor:B*phi, cum:sum};
+}
+
+// ---------- svg plotting
+function plot(svg, o){
+  const W = svg.viewBox.baseVal.width, H = svg.viewBox.baseVal.height;
+  const m = {l:62, r:18, t:16, b:52};
+  const x = v => m.l + (v-o.xmin)/(o.xmax-o.xmin)*(W-m.l-m.r);
+  const y = v => H-m.b - (v-o.ymin)/(o.ymax-o.ymin)*(H-m.t-m.b);
+  let s = "";
+  const yt = o.yticks || []; const xt = o.xticks || [];
+  for (const v of yt){ s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?'#8a8f96':'#e3e6ea'}" stroke-width="${v===0?1.3:1}"/>`;
+    s += `<text x="${m.l-8}" y="${y(v)+5}" text-anchor="end" font-size="15" fill="#333">${o.yfmt?o.yfmt(v):v}</text>`; }
+  for (const v of xt){ s += `<line x1="${x(v)}" x2="${x(v)}" y1="${H-m.b}" y2="${H-m.b+6}" stroke="#555"/>`;
+    s += `<text x="${x(v)}" y="${H-m.b+24}" text-anchor="middle" font-size="15" fill="#333">${v}</text>`; }
+  s += `<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" stroke="#555"/>`;
+  s += `<text x="${(m.l+W-m.r)/2}" y="${H-8}" text-anchor="middle" font-size="15" fill="#222">${o.xlab||""}</text>`;
+  s += `<text transform="translate(16,${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle" font-size="15" fill="#222">${o.ylab||""}</text>`;
+  for (const v of (o.vlines||[])) s += `<line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${H-m.b}" stroke="#7a7f86" stroke-dasharray="5 4"/>`;
+  const clip = v => Math.max(o.ymin, Math.min(o.ymax, v));
+  for (const se of o.series){
+    if (se.type==="line"){
+      const d = se.data.filter(p=>p[1]!==null && isFinite(p[1])).map((p,i)=>`${i?'L':'M'}${x(p[0]).toFixed(1)},${y(clip(p[1])).toFixed(1)}`).join("");
+      s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="${se.w||3}" ${se.dash?`stroke-dasharray="${se.dash}"`:""}/>`;
+    } else {
+      for (const p of se.data){ if(p[1]===null||!isFinite(p[1])) continue;
+        const cx=x(p[0]), cy=y(clip(p[1]));
+        if (se.shape==="square") s += `<rect x="${cx-5}" y="${cy-5}" width="10" height="10" fill="${se.color}"/>`;
+        else s += `<circle cx="${cx}" cy="${cy}" r="${se.r||5.5}" fill="${se.color}"/>`;
+        if (se.labels) s += `<text x="${cx+8}" y="${cy-7}" font-size="13" fill="#333">${p[2]}</text>`; }
+    }
+  }
+  svg.innerHTML = s;
+}
+
+// ---------- episode explorer
+const units = DATA.units;
+const epSel = $("epSel");
+units.forEach((u,i)=>{const o=document.createElement("option"); o.value=i; o.textContent=u.label; epSel.appendChild(o);});
+epSel.value = units.findIndex(u=>u.id==="RU_IC");
+function setRange(id, v){ $(id).value=v; }
+function resetLevers(){ const u=units[+epSel.value]; setRange("lvS", u.s0.toFixed(2)); setRange("lvW", u.W.toFixed(2)); setRange("lvD",0); setRange("lvK",1); setRange("lvPt", Math.min(6, u.t.length-1)); setRange("lvPb",0); drawEp(); }
+function drawEp(){
+  const u = units[+epSel.value];
+  const s1=+$("lvS").value, W1=+$("lvW").value, D1=+$("lvD").value, km=+$("lvK").value, pt=+$("lvPt").value, pb=+$("lvPb").value;
+  $("lvSv").textContent=s1.toFixed(2); $("lvWv").textContent=W1.toFixed(2); $("lvDv").textContent=D1.toFixed(2); $("lvKv").textContent=km.toFixed(2); $("lvPtv").textContent=pt; $("lvPbv").textContent=pb.toFixed(2);
+  $("lvPt").max = Math.max(u.t.length-1, 1);
+  $("epNote").textContent = u.note;
+  const B=u.B, kap=u.kappa, lam=u.lamG, phi=u.phiG, pul=u.pulses, B2=u.B2G;
+  // levers (model-consistent)
+  const Bn = Math.min(1, u.s0>0 ? B*s1/u.s0 : B);
+  let phin = u.W<0.99 ? phi*(1-W1)/(1-u.W) : phi; phin = Math.max(0, Math.min(1, phin*(1-D1)));
+  const lamn = lam + 1.5*Math.max(0, W1-u.W) + 1.0*D1;
+  const kn = kap*km;
+  const pulN = pul.slice(); let B2n = B2*(Bn/(B||1));
+  const extra = pb>0 ? {t:pt, b:pb*Bn} : null;
+  const T = u.t.length;
+  const fit=[], scn=[];
+  for(let i=0;i<=(T-1)*20;i++){const t=i/20;
+    fit.push([t, curve(t,B,kap,lam,phi,pul,B2,0.5)]);
+    let e = curve(t,Bn,kn,lamn,phin,pulN,B2n,0.5);
+    if (extra && t>=extra.t){ const s=t-extra.t+0.5; e += extra.b*(1-Math.exp(-kn*s))*(phin+(1-phin)*Math.exp(-lamn*s)); }
+    scn.push([t,e]); }
+  const G = u.t.map((t,i)=>[t,u.G[i]]); const E = u.ds_ratio ? u.t.map((t,i)=>[t,u.E[i]]) : [];
+  const vals = [...u.G, ...(u.ds_ratio?u.E:[])].filter(v=>v!==null);
+  const ymin = Math.max(-1.6, Math.min(-0.2, Math.floor(Math.min(...vals)*5)/5)), ymax=1.05;
+  const yt=[]; for(let v=Math.ceil(ymin*5)/5; v<=1.0001; v+=0.2) yt.push(+v.toFixed(1));
+  const xt=[]; for(let v=0; v<=T-1; v+= (T>14?2:1)) xt.push(v);
+  plot($("epChart"), {xmin:0,xmax:T-1,ymin,ymax,yticks:yt,xticks:xt,xlab:`Quarters after the control (quarter 0 = ${u.q[0]})`,ylab:"Share of pre-control supply",
+    vlines:[...pul, ...(extra?[extra.t]:[])],
+    series:[{type:"line",data:fit,color:C.red},{type:"line",data:scn,color:C.blue,dash:"9 6",w:3},{type:"pts",data:G,color:C.navy},{type:"pts",data:E,color:C.teal,shape:"square"}]});
+  const H = T-1;
+  const m0 = metrics(B,kap,lam,phi,pul,B2,0.5,H);
+  const sumScn = scn.reduce((a,p,i)=> i? a + (p[1]+scn[i-1][1])/2*(p[0]-scn[i-1][0]) : a, 0);
+  const sumFit = fit.reduce((a,p,i)=> i? a + (p[1]+fit[i-1][1])/2*(p[0]-fit[i-1][0]) : a, 0);
+  const pkS = Math.max(...scn.map(p=>p[1]));
+  const obsMean = u.G.filter(v=>v!==null).reduce((a,b)=>a+b,0)/u.G.filter(v=>v!==null).length;
+  $("epMetrics").innerHTML = [
+    ["Peak of fitted curve", fmt(m0.peak), "with levers "+fmt(pkS)],
+    ["Quarter of peak", fmt(m0.tpeak,1), ""],
+    ["Half-life of replaceable part", isFinite(m0.half)? fmt(m0.half,1)+" q" : "no erosion", lamn>0? "with levers "+fmt(Math.log(2)/lamn,1)+" q":""],
+    ["Floor B·φ", fmt(B*phi), "with levers "+fmt(Bn*phin)],
+    [`Denial-quarters over ${H} quarters`, fmt(sumFit,1), "with levers "+fmt(sumScn,1)],
+    ["Average observed gap", fmt(obsMean), ""]
+  ].map(a=>`<div class="metric"><div class="k">${a[0]}</div><div class="v">${a[1]} <small>${a[2]}</small></div></div>`).join("");
+  $("epParams").innerHTML = `<table><tr><th>Target</th><th class="num">s</th><th class="num">B</th><th class="num">κ</th><th class="num">λ (90% interval)</th><th class="num">φ (90% interval)</th><th class="num">Second pulse</th><th>Unit of data</th></tr>
+  <tr><td>${DATA.countries[u.target].name}</td><td class="num">${fmt(u.s0)}</td><td class="num">${fmt(u.B)}</td><td class="num">${fmt(u.kappa)}</td><td class="num">${fmt(u.lamG)} (${fmt(u.lamG_ci[0])}–${fmt(u.lamG_ci[1])})</td><td class="num">${fmt(u.phiG)} (${fmt(u.phiG_ci[0])}–${fmt(u.phiG_ci[1])})</td><td class="num">${u.pulses.length? fmt(u.B2G):"–"}</td><td>${u.product}, ${u.unit}</td></tr></table>
+  <p class="note">Lever rules: s scales B in proportion; raising P from its prior value multiplies φ by (1 − P<sub>new</sub>)/(1 − P<sub>old</sub>) and adds 1.5 × the increase to λ; domestic capacity D multiplies φ by (1 − D) and adds 1.0 × D to λ. Bounds on λ at 5.0 and φ at 0 or 1 indicate parameters the data do not pin down.</p>`;
+}
+["lvS","lvW","lvD","lvK","lvPt","lvPb"].forEach(id=>$(id).addEventListener("input",drawEp));
+epSel.addEventListener("change", resetLevers); $("lvReset").addEventListener("click", resetLevers);
+
+// ---------- formula lab
+const Z = DATA.zstats, countries = DATA.countries;
+const ctSel = $("ctSel");
+Object.keys(countries).forEach(k=>{const o=document.createElement("option"); o.value=k; o.textContent=countries[k].name; ctSel.appendChild(o);});
+ctSel.value="IND";
+const fields = [["rd","R&D, % of GDP"],["mva","Manufacturing VA, US$ bn"],["htx","High-tech exports, US$ bn"],["gdppc","GDP per capita PPP, US$"],["rse","Researchers per million"],["ndns","New firms per 1,000 adults"],["cc","Control of corruption (−2.5 to 2.5)"]];
+function loadCountry(){ const c=countries[ctSel.value];
+  $("ctFields").innerHTML = fields.map(f=>`<div><label for="cf_${f[0]}">${f[1]}</label><input type="number" step="any" id="cf_${f[0]}" value="${c[f[0]]===null?'':c[f[0]]}"></div>`).join("");
+  fields.forEach(f=>$("cf_"+f[0]).addEventListener("input",drawLab)); drawLab(); }
+function kIndex(){
+  const g = k=>{const v=parseFloat($("cf_"+k).value); return isFinite(v)&&v>0? v : null;};
+  const comps = [["rd", g("rd")], ["ln_mva", g("mva")&&Math.log(g("mva"))], ["ln_htx", g("htx")&&Math.log(g("htx"))], ["ln_gdppc", g("gdppc")&&Math.log(g("gdppc"))], ["ln_ndns", g("ndns")&&Math.log(g("ndns"))], ["ln_rse", g("rse")&&Math.log(g("rse"))]];
+  const zs = comps.filter(c=>c[1]!==null && c[1]!==undefined && isFinite(c[1])).map(c=>(c[1]-Z[c[0]].mean)/Z[c[0]].sd);
+  return zs.length? zs.reduce((a,b)=>a+b,0)/zs.length : 0;
+}
+function drawLab(){
+  const v = id=>+$(id).value;
+  const s=v("lbS"), c=v("lbC"), kap=v("lbKap"), P=v("lbP"), rP=v("lbRP"), rD=v("lbRD"), l=v("lbL"), T=v("lbT"), pt=v("lbPt"), pb=v("lbPb"), d0=v("lbD0"), dK=v("lbDK");
+  const K = kIndex(); const cc = parseFloat($("cf_cc").value)||0;
+  const Dk = 1/(1+Math.exp(-(d0+dK*K)));
+  if ($("lbUseK").checked){ $("lbD").value = Dk.toFixed(2); $("lbD").disabled = true; } else $("lbD").disabled = false;
+  const D = v("lbD");
+  [["lbS",s,2],["lbC",c,2],["lbKap",kap,2],["lbP",P,2],["lbRP",rP,2],["lbD",D,2],["lbRD",rD,2],["lbL",l,2],["lbT",T,0],["lbPt",pt,0],["lbPb",pb,2],["lbD0",d0,2],["lbDK",dK,2]].forEach(a=>$(a[0]+"v").textContent=a[1].toFixed(a[2]));
+  const B = s*c, phi=(1-P)*(1-D), lam = rP*P*(1+l*Math.max(0,-cc)) + rD*D;
+  const pul = pb>0? [pt] : [], B2 = pb*B;
+  const data=[], base=[];
+  for(let i=0;i<=T*20;i++){const t=i/20; data.push([t,curve(t,B,kap,lam,phi,pul,B2,0)]); base.push([t,B*(1-Math.exp(-kap*t))]);}
+  const xt=[]; const st = T>20?4:2; for(let q=0;q<=T;q+=st) xt.push(q);
+  plot($("labChart"), {xmin:0,xmax:T,ymin:0,ymax:Math.max(1,B*(1+pb))*1.02,yticks:[0,0.2,0.4,0.6,0.8,1.0],xticks:xt,xlab:"Quarters after the control",ylab:"Denial, share of pre-control supply",vlines:pul,
+    series:[{type:"line",data:base,color:C.grey,w:2,dash:"4 4"},{type:"line",data:data,color:C.red,w:3.5}]});
+  const m = metrics(B,kap,lam,phi,pul,B2,0,T);
+  const AT = (lam>1e-9)? B*(phi*(T-(1-Math.exp(-kap*T))/kap) + (1-phi)*((1-Math.exp(-lam*T))/lam - (1-Math.exp(-(kap+lam)*T))/(kap+lam))) : B*(T-(1-Math.exp(-kap*T))/kap);
+  const tpk = (phi===0 && lam>0)? Math.log((kap+lam)/lam)/kap : null;
+  $("labMetrics").innerHTML = [["Bite B = s × c",fmt(B)],["Floor φ = (1−P)(1−D)",fmt(phi)],["Erosion rate λ, per quarter",fmt(lam)],["Half-life, quarters", lam>0?fmt(Math.log(2)/lam,1):"no erosion"],["Peak denial",fmt(m.peak)],["Quarter of peak",fmt(m.tpeak,1)+(tpk!==null?` (closed form ${fmt(tpk,1)})`:"")],[`Denial-quarters over ${T} quarters`, fmt(m.cum,2)+(pb>0?"":` (closed form ${fmt(AT,2)})`)],["Long-run floor B·φ",fmt(B*phi)]]
+    .map(a=>`<div class="metric"><div class="k">${a[0]}</div><div class="v">${a[1]}</div></div>`).join("");
+  $("ctMetrics").innerHTML = [["Capability index K",fmt(K)],["Control of corruption G",fmt(cc)],["D implied by K",fmt(Dk)],["Leakage multiplier on partner channel", fmt(1+l*Math.max(0,-cc))]]
+    .map(a=>`<div class="metric"><div class="k">${a[0]}</div><div class="v">${a[1]}</div></div>`).join("");
+}
+["lbS","lbC","lbKap","lbP","lbRP","lbD","lbRD","lbL","lbT","lbPt","lbPb","lbD0","lbDK"].forEach(id=>$(id).addEventListener("input",drawLab));
+$("lbUseK").addEventListener("change",drawLab); ctSel.addEventListener("change",loadCountry);
+
+// ---------- evidence
+(function(){
+  const pts = units.map(u=>[u.s0, Math.max(...u.G.slice(0,8).filter(v=>v!==null)), u.id]);
+  const line=[[0,0.049],[1,0.049+0.819]];
+  plot($("scChart"), {xmin:0,xmax:1,ymin:0,ymax:1,yticks:[0,0.2,0.4,0.6,0.8,1],xticks:[0,0.2,0.4,0.6,0.8,1],xlab:"Coalition's prior share of supply, s",ylab:"Highest gap, first 8 quarters",
+    series:[{type:"line",data:line,color:C.grey,w:2,dash:"6 5"},{type:"pts",data:pts,color:C.red,labels:true,r:6.5}]});
+  const T = DATA.tests_display;
+  $("testTable").innerHTML = "<tr><th>Prediction</th><th>Result</th><th>Verdict</th></tr>" + T.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="${r[3]}">${r[2]}</td></tr>`).join("");
+  $("estTable").innerHTML = "<tr><th>Episode</th><th class='num'>s</th><th class='num'>B</th><th class='num'>κ</th><th class='num'>λ</th><th class='num'>φ</th><th class='num'>Peak (fit)</th><th class='num'>Quarter of peak</th><th class='num'>Mean effective denial, 12 q</th></tr>" +
+    units.map(u=>{const e=u.E.slice(0,12).filter(v=>v!==null); const me=e.reduce((a,b)=>a+b,0)/e.length;
+      return `<tr><td>${u.label}</td><td class="num">${fmt(u.s0)}</td><td class="num">${fmt(u.B)}</td><td class="num">${fmt(u.kappa)}</td><td class="num">${fmt(u.lamG)}</td><td class="num">${fmt(u.phiG)}</td><td class="num">${fmt(u.sumG.peak)}</td><td class="num">${u.sumG.peak_q>40?"–":fmt(u.sumG.peak_q,1)}</td><td class="num">${fmt(me)}</td></tr>`}).join("");
+  $("lineTable").innerHTML = "<tr><th>Line (HS)</th><th>Description</th><th class='num'>US share before</th><th class='num'>US supply withdrawn</th><th class='num'>Added by others</th><th class='num'>Net gap</th></tr>" +
+    DATA.lines.map(l=>`<tr><td>${l.code}</td><td>${l.label}</td><td class="num">${fmt(l.s_us)}</td><td class="num">${fmt(l.cut)}</td><td class="num">${fmt(l.repl)}</td><td class="num">${fmt(l.gap)}</td></tr>`).join("");
+})();
+
+resetLevers(); loadCountry();
+</script>
+</body>
+</html>
